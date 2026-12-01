@@ -166,23 +166,35 @@ export function validateBooking(data){
 export function buildBookingEmail(f){
  const date=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(f.event_date+'T00:00:00Z'));
  const groups=[
- ['Booking and event details',[['Booking type',KEYNOTES[f.keynote]],['Format',f.keynote_format.replace(/keynote/ig,'').trim()],['Company',f.company],['Event',f.event_name],['Date',date],['Venue',f.event_venue],['Location',f.event_city+', '+f.event_country],['Presentation time (local)',f.presentation_from+' – '+f.presentation_to],['Number of delegates',String(f.delegates)],['Audience',f.delegate_types.join(', ')],['Event details',f.message]]],
+ ['Booking and event details',[['Booking type',KEYNOTES[f.keynote]],['Format',f.keynote_format.replace(/keynote/ig,'').trim()],['Company',f.company],['Event',f.event_name],['Date',date],['Venue',f.event_venue],['Location',f.event_city+', '+f.event_country],['Time of presentation or panel discussion (local)',f.presentation_from+' – '+f.presentation_to],['Number of delegates',String(f.delegates)],['Audience',f.delegate_types.join(', ')],['Event details',f.message]]],
  ['Event organiser',[['Contact',f.name],['Role',f.role],['Email',f.email],['Telephone',f.phone]]],
  ['On-site and technical arrangements',[['On-site contact',f.onsite_contact],['Mobile',f.onsite_mobile],['Room type',f.room_type],['Technical equipment',f.technical.join(', ')||'None selected'],['Set-up and dry run (local)',f.setup_from+' – '+f.setup_to],['Additional notes',f.technical_notes]]]];
  const subject='Speaker Booking Confirmation – Lynn Baker – '+[f.company,f.event_venue,date].map(oneLine).join(' – ');
  const text='Speaker Booking Confirmation – Lynn Baker\n\nDear '+f.name+',\n\nThank you for confirming my participation in your event. I look forward to joining you.\n\n'+groups.map(([title,rows])=>title+'\n'+rows.filter(([,v])=>v).map(([k,v])=>k+': '+v).join('\n')).join('\n\n');
- const html='<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="font-family:Arial,sans-serif;color:#002D57"><tr><td bgcolor="#002D57" style="padding:26px;color:#ffffff;border-bottom:4px solid #0A8FB0"><h1 style="font-size:25px;color:#ffffff;margin:0">Speaker Booking Confirmation</h1><p style="color:#ffffff;margin:8px 0 0">Lynn Baker | Customer Experience Keynotes</p></td></tr><tr><td style="padding:24px"><p>Dear '+esc(f.name)+',</p><p>Thank you for confirming my participation in your event. I look forward to joining you and your delegates. Please retain the following summary of our arrangements.</p>'+groups.map(([title,rows])=>'<h2 style="font-size:17px;background:#002D57;color:#ffffff;padding:12px;margin:24px 0 0">'+esc(title)+'</h2><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;font-size:14px">'+rows.filter(([,v])=>v).map(([k,v],i)=>'<tr bgcolor="'+(i%2?'#ffffff':'#f2f6f8')+'"><td width="38%" valign="top" style="padding:10px;color:#002D57;font-weight:bold;border-bottom:1px solid #dce6ea">'+esc(k)+'</td><td valign="top" style="padding:10px;color:#002D57;border-bottom:1px solid #dce6ea;overflow-wrap:anywhere">'+esc(v).replace(/\n/g,'<br>')+'</td></tr>').join('')+'</table>').join('')+'<p style="margin-top:24px">If any arrangements change, please contact me at <a href="mailto:lynn@cx-company.com">lynn@cx-company.com</a>.</p><p>Warm regards,</p></td></tr></table>';
+ const html='<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="font-family:Arial,sans-serif;color:#002D57"><tr><td bgcolor="#002D57" style="padding:26px;color:#ffffff;border-bottom:4px solid #0A8FB0"><h1 style="font-size:25px;color:#ffffff;margin:0"><font color="#ffffff">Speaker Booking Confirmation</font></h1><p style="color:#ffffff;margin:8px 0 0"><font color="#ffffff">Lynn Baker | Customer Experience Keynotes</font></p></td></tr><tr><td style="padding:24px"><p>Dear '+esc(f.name)+',</p><p>Thank you for confirming my participation in your event. I look forward to joining you and your delegates. Please retain the following summary of our arrangements.</p>'+groups.map(([title,rows])=>'<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:24px"><tr><td bgcolor="#002D57" style="padding:12px;color:#ffffff"><h2 style="font-size:17px;color:#ffffff;margin:0"><font color="#ffffff">'+esc(title)+'</font></h2></td></tr></table><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;font-size:14px">'+rows.filter(([,v])=>v).map(([k,v],i)=>'<tr bgcolor="'+(i%2?'#ffffff':'#f2f6f8')+'"><td width="38%" valign="top" style="padding:10px;color:#002D57;font-weight:bold;border-bottom:1px solid #dce6ea">'+esc(k)+'</td><td valign="top" style="padding:10px;color:#002D57;border-bottom:1px solid #dce6ea;overflow-wrap:anywhere">'+esc(v).replace(/\n/g,'<br>')+'</td></tr>').join('')+'</table>').join('')+'<p style="margin-top:24px">If any arrangements change, please contact me at <a href="mailto:lynn@cx-company.com">lynn@cx-company.com</a>.</p><p>Warm regards,</p></td></tr></table>';
  return {subject,text,html};
 }
 
 const EMAIL_BASE='https://cxinstitute-site.lynn-1fa.workers.dev';
 const EMAIL_CONTACT='<div style="padding:20px 0;border-top:2px solid #0A8FB0;margin-top:24px;color:#002D57"><strong>Lynn Baker</strong><br>CEO · Customer Experience Institute SA<br>CX University USA – South Africa<br><a href="mailto:lynn@cx-company.com">lynn@cx-company.com</a> · <a href="mailto:lynn@cxisa.co.za">lynn@cxisa.co.za</a><br><a href="tel:+27824575752">+27 82 457 5752</a><br><a href="https://www.cxinstitute.co.za">www.cxinstitute.co.za</a></div>';
 const EMAIL_LOGO='<div style="background:#fff;padding:18px 24px;border-bottom:4px solid #0A8FB0"><img src="'+EMAIL_BASE+'/assets/email/cxisa-logo-2026.png" width="200" alt="CX Institute SA" style="display:block;max-width:100%;height:auto"></div>';
+const WHATSAPP_URL='https://wa.me/27824575752?text=Hi%20Lynn%2C%20I%27m%20connecting%20with%20you%20regarding%20our%20upcoming%20event';
+const WHATSAPP_HEADING="Let's stay connected!";
+const WHATSAPP_INVITATION='Please connect with me on WhatsApp so that we can conveniently discuss arrangements for your upcoming event and ensure everything runs smoothly.';
+const WHATSAPP_CLOSING="I'm looking forward to working with you!";
+
+function emailButton(label, url, color) {
+ return '<table role="presentation" cellspacing="0" cellpadding="0"><tr><td bgcolor="'+color+'" style="background-color:'+color+';border-radius:5px;mso-padding-alt:14px 20px"><a href="'+esc(url)+'" style="display:inline-block;color:#ffffff;padding:14px 20px;mso-padding-alt:0;text-decoration:none;font-weight:bold"><font color="#ffffff">'+esc(label)+'</font></a></td></tr></table>';
+}
+
+const WHATSAPP_HTML='<h2 style="font-size:19px;color:#002D57">'+esc(WHATSAPP_HEADING)+'</h2><p>'+esc(WHATSAPP_INVITATION)+'</p><p>'+esc(WHATSAPP_CLOSING)+'</p>'+emailButton("Let's Connect on WhatsApp",WHATSAPP_URL,'#128140')+'<p style="font-size:14px;color:#002D57;margin-top:8px">+27 82 457 5752</p>';
+const WHATSAPP_TEXT=[WHATSAPP_HEADING,WHATSAPP_INVITATION,WHATSAPP_CLOSING,"Let's Connect on WhatsApp: "+WHATSAPP_URL,'+27 82 457 5752'].join('\n\n');
+
 const PRESS_KIT=EMAIL_BASE+'/lynnbakerspeaker/organiser-press-kit/';
 function brandEmail(html,booking=false){
- const kit=booking?'<div style="background:#f2f6f8;padding:20px;border-left:4px solid #0A8FB0;margin-top:20px"><h2 style="font-size:19px;color:#002D57">Lynn Baker – Event Organiser Press Kit</h2><p>Access my biography, speaker introduction and photographs for your event communications.</p><a style="display:inline-block;background:#007F98;color:white;padding:12px 18px;text-decoration:none" href="'+PRESS_KIT+'">Access the Event Organiser Press Kit</a></div>':'';
+ const kit=booking?'<div style="background:#f2f6f8;padding:20px;border-left:4px solid #0A8FB0;margin-top:20px"><h2 style="font-size:19px;color:#002D57">Lynn Baker – Event Organiser Press Kit</h2><p>Access my biography, speaker introduction and photographs for your event communications.</p>'+emailButton('Access the Event Organiser Press Kit',PRESS_KIT,'#007F98')+'</div>':'';
  const content=html.replace(/<!doctype html>.*?<body[^>]*>/i,'').replace(/<\/body><\/html>$/i,'').replace(/<img src="https:\/\/cxinstitute-site\.lynn-1fa\.workers\.dev\/assets\/img\/cxisa-logo-white\.png"[^>]*>/,'').replace('<p>Kind regards,<br><strong>Lynn Baker</strong><br>CX Institute SA</p>','');
- return '<!doctype html><html lang="en"><body style="margin:0;background:#f2f6f8;font-family:Inter,Arial,sans-serif;color:#002D57"><table role="presentation" width="100%"><tr><td><table role="presentation" width="100%" style="max-width:680px;margin:auto;background:white"><tr><td>'+EMAIL_LOGO+content+'</td></tr><tr><td style="padding:0 24px 24px">'+kit+EMAIL_CONTACT+'<div style="margin:24px 0"><a href="https://www.lynnbakerspeaker.com/" style="display:inline-block;background:#007F98;color:#ffffff;padding:14px 22px;text-decoration:none;font-weight:bold;border-radius:5px">Visit Lynn Baker Speaker Website</a><p style="font-size:12px"><a href="https://www.lynnbakerspeaker.com/" style="color:#002D57">www.lynnbakerspeaker.com</a></p></div>'+'</td></tr></table></td></tr></table></body></html>';
+ return '<!doctype html><html lang="en"><body style="margin:0;background:#f2f6f8;font-family:Inter,Arial,sans-serif;color:#002D57"><table role="presentation" width="100%"><tr><td><table role="presentation" width="100%" style="max-width:680px;margin:auto;background:white"><tr><td>'+EMAIL_LOGO+content+'</td></tr><tr><td style="padding:0 24px 24px">'+kit+EMAIL_CONTACT+(booking?WHATSAPP_HTML:'')+'<div style="margin:24px 0">'+emailButton('Visit Lynn Baker Speaker Website','https://www.lynnbakerspeaker.com/','#007F98')+'<p style="font-size:12px"><a href="https://www.lynnbakerspeaker.com/" style="color:#002D57">www.lynnbakerspeaker.com</a></p></div>'+'</td></tr></table></td></tr></table></body></html>';
 }
 
 export function createHandler(send = fetch) {
@@ -228,17 +240,41 @@ export function createHandler(send = fetch) {
         if (!env.RESEND_API_KEY || !validEmail(env.FROM_EMAIL) || !validEmail(env.TO_EMAIL)) return json({ok:false,error:'not_configured'},503);
         const {subject,text,html}=booking?buildBookingEmail(fields):buildKeynoteEmail(fields);
         try {
-          // Resend supports sending the same message to the organiser and CXISA.
-          // Both recipients must be accepted before the page shows success.
+          const headers={Authorization:`Bearer ${env.RESEND_API_KEY}`,'Content-Type':'application/json'};
+          const contact='Lynn Baker | +27 82 457 5752 | lynn@cx-company.com | www.cxinstitute.co.za';
+          const body=JSON.stringify({
+            from:`CX Institute SA <${env.FROM_EMAIL}>`,
+            to:booking?[...new Set([fields.email,'lynn@cx-company.com'])]:[env.TO_EMAIL,fields.email],
+            reply_to:booking?'lynn@cx-company.com':fields.email,
+            subject,
+            text:booking?[text,'Event Organiser Press Kit: '+PRESS_KIT,contact,WHATSAPP_TEXT,'Visit Lynn Baker Speaker Website: https://www.lynnbakerspeaker.com/'].join('\n\n'):text+'\n\n'+contact,
+            html:brandEmail(html,booking)
+          });
+          if (booking) {
+            const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(body));
+            headers['Idempotency-Key']='speaker-booking/'+Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
+          }
           const res=await send('https://api.resend.com/emails',{
             method:'POST',
-            headers:{Authorization:`Bearer ${env.RESEND_API_KEY}`,'Content-Type':'application/json'},
-            body:JSON.stringify({from:`CX Institute SA <${env.FROM_EMAIL}>`,to:booking?[...new Set([fields.email,'lynn@cx-company.com'])]:[env.TO_EMAIL,fields.email],reply_to:booking?'lynn@cx-company.com':fields.email,subject,text:text+(booking?'\n\nEvent Organiser Press Kit: '+PRESS_KIT:'')+'\n\nLynn Baker | +27 82 457 5752 | lynn@cx-company.com | www.cxinstitute.co.za',html:brandEmail(html,booking)}),
+            headers,
+            body,
             signal:AbortSignal.timeout(15000)
           });
-          if (!res.ok) { console.error('Keynote email delivery failed',res.status); return json({ok:false,error:'send'},502); }
+          if (!res.ok) {
+            const failure=await res.json().catch(()=>null);
+            const code=/^[a-z_]{1,60}$/.test(failure?.name)?failure.name:'unknown';
+            console.error('Keynote email delivery failed',res.status,code);
+            return json({ok:false,error:'send'},502);
+          }
+          if (booking) {
+            const receipt=await res.json().catch(()=>null);
+            if (/^[0-9a-f-]{36}$/i.test(receipt?.id)) console.info('Speaker booking accepted by Resend',receipt.id);
+          }
           return json({ok:true});
-        } catch { return json({ok:false,error:'send'},502); }
+        } catch (error) {
+          console.error('Keynote email request failed',error instanceof Error?error.name:'unknown');
+          return json({ok:false,error:'send'},502);
+        }
       }
 
       const { fields, errors } = validate(data);
