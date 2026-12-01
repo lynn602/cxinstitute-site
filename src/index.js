@@ -97,6 +97,7 @@ export function buildEmail(f) {
 
 // Dedicated keynote enquiry validation and two-recipient email delivery.
 const KEYNOTES = {
+  'panel-discussion': 'Panel discussion',
   'welcome-to-the-age-of-experience': 'Welcome to the Age of Experience',
   'customer-experience-blueprint': 'Customer Experience Blueprinting',
   'b2b-customer-experience-cpx': 'B2B Proof of Value',
@@ -151,6 +152,9 @@ const BOOKING_ROOMS=['Standard Conference Room','Auditorium','Boardroom','Traini
 const BOOKING_TECH=['Wifi access','Smart Screen','Data Projector + Screen','Audio + Speakers','Lapel Microphone','Handheld Microphone','Technician on site'];
 export function validateBooking(data){
  const {fields:f,errors}=validateKeynote(data);
+ // Panel bookings are valid without a keynote selection or final logistical details.
+ if(data.keynote==='panel-discussion'){f.keynote='panel-discussion';const i=errors.indexOf('keynote');if(i>=0)errors.splice(i,1);}
+ if(f.message.length>0 && f.message.length<10){const i=errors.indexOf('message');if(i>=0)errors.splice(i,1);}
  for(const [k,max] of Object.entries({onsite_contact:100,onsite_mobile:40,room_type:80,event_timezone:80,setup_from:5,setup_to:5,presentation_from:5,presentation_to:5,technical_notes:1000})) f[k]=clean(data[k],max);
  for(const k of ['onsite_contact','onsite_mobile','event_timezone']) if(f[k].length<2) errors.push(k);
  if(!BOOKING_ROOMS.includes(f.room_type)) errors.push('room_type');
@@ -226,7 +230,7 @@ export function createHandler(send = fetch) {
             body:JSON.stringify({from:`CX Institute SA <${env.FROM_EMAIL}>`,to:booking?[...new Set([fields.email,'lynn@cx-company.com'])]:[env.TO_EMAIL,fields.email],reply_to:booking?'lynn@cx-company.com':fields.email,subject,text:text+(booking?'\n\nEvent Organiser Press Kit: '+PRESS_KIT:'')+'\n\nLynn Baker | +27 82 457 5752 | lynn@cx-company.com | www.cxinstitute.co.za',html:brandEmail(html,booking)}),
             signal:AbortSignal.timeout(15000)
           });
-          if (!res.ok) return json({ok:false,error:'send'},502);
+          if (!res.ok) { console.error('Keynote email delivery failed',res.status); return json({ok:false,error:'send'},502); }
           return json({ok:true});
         } catch { return json({ok:false,error:'send'},502); }
       }
